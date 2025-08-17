@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8" />
+<title>દૈનિક વેચાણ રિપોર્ટ</title>
+<style>
+  body { font-family: 'Noto Sans Gujarati', sans-serif; background: #f8f9fa; margin: 0; padding: 20px; }
+  h1 { text-align: center; color: #2c3e50; }
+  .card { background:#fff; padding:18px; border-radius:12px; box-shadow:0 2px 6px rgba(0,0,0,0.08); margin-bottom:18px; }
+  label { font-weight:700; color:#34495e; display:block; margin-top:8px; }
+  .grid { display:grid; grid-template-columns: repeat(4, 1fr); gap:12px; }
+  input[type="text"], input[type="number"], input[type="date"], select { width:100%; padding:8px; border:1px solid #ccc; border-radius:6px; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; font-size:14px; }
+  th, td { border:1px solid #ddd; padding:8px; text-align:center; }
+  th { background:#3498db; color:#fff; }
+  .btn { background:#27ae60; color:#fff; border:none; padding:10px 18px; border-radius:8px; cursor:pointer; margin:6px; }
+  .btn-print { background:#8e44ad; }
+  .btn-reset { background:#e67e22; }
+  .summary { font-weight:700; text-align:center; margin-top:12px; }
+
+  /* પ્રિન્ટ સ્ટાઇલ */
+  @media print {
+    input, select, button {
+      border: none !important;
+      box-shadow: none !important;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      background: transparent !important;
+      pointer-events: none;
+    }
+    input, select {
+      font-size: 16px;
+      color: black;
+    }
+  }
+</style>
+<script>
+function qs(sel, ctx=document){ return ctx.querySelector(sel); }
+function qsa(sel, ctx=document){ return Array.from(ctx.querySelectorAll(sel)); }
+
+function calculateCoupons(){
+  const denomCells = qsa('#couponTable tbody tr');
+  let couponTotal = 0;
+  denomCells.forEach(row => {
+    const denom = parseFloat(row.dataset.denom) || 0;
+    const countSum = parseFloat(row.querySelector('.count').value) || 0;
+    const amount = denom * countSum;
+    row.querySelector('.amount').innerText = amount.toFixed(2);
+    couponTotal += amount;
+  });
+  return couponTotal;
+}
+
+function calculateReport(){
+  const newCall = parseFloat(qs('#newCall').value) || 0;
+  const repeatCall = parseFloat(qs('#repeatCall').value) || 0;
+  const pricePer = parseFloat(qs('#pricePer').value) || 0;
+
+  const dspm5Count = newCall + repeatCall;
+  const dspm5Total = dspm5Count * pricePer;
+
+  const couponTotal = calculateCoupons();
+  const finalAmount = dspm5Total - couponTotal;
+
+  qs('#dspm5Count').innerText = `DSPM5 ગણતરી (નવા + રિપિટ): ${dspm5Count}`;
+  qs('#dspm5Total').innerText = `DSPM5 કુલ કિંમત: ${dspm5Total.toFixed(2)}`;
+  qs('#couponTotal').innerText = `કૂપનની કુલ રકમ: ${couponTotal.toFixed(2)}`;
+  qs('#finalAmount').innerText = `અંતિમ કુલ રકમ: ${finalAmount.toFixed(2)}`;
+}
+
+function resetForm(){
+  qsa('input').forEach(inp => {
+    if(inp.type === 'number') inp.value = 0;
+    else if(inp.type === 'text') inp.value = '';
+    else if(inp.type === 'date') inp.value = '';
+  });
+  qs('#area').value = '';
+  qsa('.amount').forEach(el=> el.innerText = '0');
+  qs('#dspm5Count').innerText = 'DSPM5 ગણતરી (નવા + રિપિટ): 0';
+  qs('#dspm5Total').innerText = 'DSPM5 કુલ કિંમત: 0';
+  qs('#couponTotal').innerText = 'કૂપનની કુલ રકમ: 0';
+  qs('#finalAmount').innerText = 'અંતિમ કુલ રકમ: 0';
+}
+</script>
+</head>
+<body>
+
+<h1>દૈનિક વેચાણ રિપોર્ટ</h1>
+
+<div class="card">
+  <div style="display:flex;gap:12px;flex-wrap:wrap;">
+    <div style="flex:1;min-width:220px;">
+      <label>સ્ટાફનું નામ</label>
+      <input type="text" id="staffName" value="રૂચિતભાઈ ગાણતરા">
+
+      <label>હેડક્વાર્ટર (H/Q)</label>
+      <input type="text" id="hq" value="પોરબંદર">
+
+      <label>પોસ્ટ</label>
+      <input type="text" id="post" value="S.R">
+
+      <label>મહિનો</label>
+      <input type="text" id="month" value="August">
+    </div>
+
+    <div style="flex:1;min-width:220px;">
+      <label>તારીખ</label>
+      <input type="date" id="date">
+
+      <label>મોબાઇલ નં</label>
+      <input type="text" id="mobile">
+
+      <label>વર્કિંગ એરિયા</label>
+      <select id="area">
+        <option value="">-- પસંદ કરો --</option>
+        <option value="Ranavav">રાણાવાવ</option>
+        <option value="Kutyana">કૂત્યાણા</option>
+        <option value="GIDC">જી.આઈ.ડી.સી</option>
+        <option value="Bokhira">બોખીરા</option>
+        <option value="Bagvadar">બાગવડાર</option>
+        <option value="Madhavpur">માધવપુર</option>
+        <option value="Madhavpur Village">માધવપુર વિલેજ</option>
+        <option value="Harshad">હર્ષદ</option>
+        <option value="Airport">એરપોર્ટ</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="grid" style="margin-top:10px;">
+    <div>
+      <label>નવા કૉલ</label>
+      <input type="number" id="newCall" value="0">
+    </div>
+    <div>
+      <label>રિપીટ કૉલ</label>
+      <input type="number" id="repeatCall" value="0">
+    </div>
+    <div>
+      <label>એક DSPM5 ની કિંમત</label>
+      <input type="number" id="pricePer" value="1">
+    </div>
+    <div style="align-self:end">
+      <button class="btn" onclick="calculateReport()">ગણતરી કરો</button>
+      <button class="btn btn-reset" onclick="resetForm()">રીસેટ કરો</button>
+      <button class="btn btn-print" onclick="window.print()">પ્રિન્ટ</button>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>કૂપન ટેબલ</h3>
+  <table id="couponTable">
+    <thead>
+      <tr>
+        <th>કીમત</th>
+        <th>કુલ સંખ્યા</th>
+        <th>રકમ</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr data-denom="25">
+        <td>25</td>
+        <td><input type="number" class="count" value="0" oninput="calculateReport()"></td>
+        <td class="amount">0</td>
+      </tr>
+      <tr data-denom="30">
+        <td>30</td>
+        <td><input type="number" class="count" value="0" oninput="calculateReport()"></td>
+        <td class="amount">0</td>
+      </tr>
+      <tr data-denom="40">
+        <td>40</td>
+        <td><input type="number" class="count" value="0" oninput="calculateReport()"></td>
+        <td class="amount">0</td>
+      </tr>
+      <tr data-denom="60">
+        <td>60</td>
+        <td><input type="number" class="count" value="0" oninput="calculateReport()"></td>
+        <td class="amount">0</td>
+      </tr>
+      <tr data-denom="70">
+        <td>70</td>
+        <td><input type="number" class="count" value="0" oninput="calculateReport()"></td>
+        <td class="amount">0</td>
+      </tr>
+      <tr data-denom="75">
+        <td>75</td>
+        <td><input type="number" class="count" value="0" oninput="calculateReport()"></td>
+        <td class="amount">0</td>
+      </tr>
+      <tr data-denom="100">
+        <td>100</td>
+        <td><input type="number" class="count" value="0" oninput="calculateReport()"></td>
+        <td class="amount">0</td>
+      </tr>
+      <tr data-denom="150">
+        <td>150</td>
+        <td><input type="number" class="count" value="0" oninput="calculateReport()"></td>
+        <td class="amount">0</td>
+      </tr>
+      <tr data-denom="200">
+        <td>200</td>
+        <td><input type="number" class="count" value="0" oninput="calculateReport()"></td>
+        <td class="amount">0</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card summary">
+  <div id="dspm5Count">DSPM5 ગણતરી (નવા + રિપિટ): 0</div>
+  <div id="dspm5Total">DSPM5 કુલ કિંમત: 0</div>
+  <div id="couponTotal">કૂપનની કુલ રકમ: 0</div>
+  <div id="finalAmount">અંતિમ કુલ રકમ: 0</div>
+</div>
+
+</body>
+</html>
